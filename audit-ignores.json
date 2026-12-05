@@ -1,0 +1,35 @@
+{
+  "_comment": "npm audit advisories scripts/check_audit.mjs lets through. Each needs a reason and an expiry at most six months away; the check fails once an entry expires or no longer matches anything.",
+  "ignores": [
+    {
+      "id": "GHSA-ghv9-86vm-4v8m",
+      "package": "cross-spawn",
+      "reason": "ESLint's dependency, dev only, and the bug is on Windows. The fixed 7.1.1 came out on 28 Nov 2026: run npm update cross-spawn once it's 7 days old.",
+      "expires": "2026-12-13"
+    },
+    {
+      "id": "GHSA-m6qr-m48x-3xhh",
+      "package": "cross-spawn",
+      "reason": "As GHSA-ghv9-86vm-4v8m.",
+      "expires": "2026-12-13"
+    },
+    {
+      "id": "GHSA-w3gc-668g-rf8f",
+      "package": "cross-spawn",
+      "reason": "As GHSA-ghv9-86vm-4v8m.",
+      "expires": "2026-12-13"
+    },
+    {
+      "id": "GHSA-3924-r96c-gp9w",
+      "package": "minimatch",
+      "reason": "ESLint's dependency, dev only, low. The fixed 11.0.10 came out on 30 Nov 2026: run npm update minimatch once it's 7 days old.",
+      "expires": "2026-12-13"
+    },
+    {
+      "id": "GHSA-mrhx-c7xc-m3w5",
+      "package": "zod",
+      "reason": "zod 3 comes with n8n-workflow, a dev dependency here for its types and the tests (n8n supplies its own at run time), and only zod 4 is fixed. Check again when n8n-workflow moves to zod 4.",
+      "expires": "2027-03-05"
+    }
+  ]
+}

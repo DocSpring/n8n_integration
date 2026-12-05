@@ -90,6 +90,7 @@ export function encodeId(id: string, label: string, node: INode, itemIndex?: num
 // A 429 means DocSpring didn't process the request (test API tokens make 5 requests a minute, with bursts of 15),
 // so it's sent again after Retry-After, up to `maxRetries` times while each wait is `maxWaitSeconds` or less. Tests
 // replace `wait`.
+/** @public The tests replace `wait` through the built file, which knip doesn't follow. */
 export const rateLimitRetry = {
 	maxRetries: 3,
 	maxWaitSeconds: 60,

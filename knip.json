@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "nodes/**/*.node.ts",
+    "credentials/**/*.credentials.ts",
+    "test/**/*.test.js",
+    "scripts/*.mjs",
+    "gulpfile.js"
+  ],
+  "project": ["nodes/**/*.ts", "credentials/**/*.ts", "test/**/*.js", "scripts/**/*.mjs"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": ["mise"]
+}

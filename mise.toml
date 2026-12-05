@@ -1,0 +1,15 @@
+# Tool versions for the hooks and CI, each at least 7 days old when pinned. `mise run ci` runs what CI runs.
+[tools]
+# Not Node 26: n8n-workflow's isolated-vm doesn't build on it. Its npm (11.19.1) can use npm's trusted publishing.
+node = "24.22.3"
+actionlint = "1.7.12"
+betterleaks = "1.10.1"
+lefthook = "2.2.4"
+pinact = "5.0.2"
+trivy = "0.76.2"
+typos = "1.52.2"
+zizmor = "1.33.1"
+
+[tasks.ci]
+description = "Everything CI checks, in the order CI runs it"
+run = "scripts/ci.sh"

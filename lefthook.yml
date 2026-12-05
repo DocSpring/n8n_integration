@@ -1,0 +1,25 @@
+# Install with `lefthook install` (AGENTS.md). The pre-commit hook fixes what it can and stages the fix;
+# the pre-push hook runs everything CI runs.
+pre-commit:
+  parallel: false
+  commands:
+    format:
+      glob: '*.{ts,js,mjs,cjs,json,md,yml,yaml}'
+      run: npx oxfmt {staged_files}
+      stage_fixed: true
+    spelling:
+      run: typos -w {staged_files}
+      stage_fixed: true
+    lint:
+      glob: '*.{ts,js,mjs,cjs}'
+      run: npx oxlint --fix --deny-warnings {staged_files}
+      stage_fixed: true
+    file-length:
+      run: scripts/check_file_length.sh {staged_files}
+    secrets:
+      run: betterleaks git . --pre-commit --staged --config .betterleaks.toml --redact --no-banner
+
+pre-push:
+  commands:
+    ci:
+      run: mise run ci

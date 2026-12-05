@@ -24,14 +24,16 @@
   },
   "main": "index.js",
   "scripts": {
-    "build": "npx rimraf dist && tsc && gulp build:icons",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && gulp build:icons",
     "dev": "tsc --watch",
-    "format": "prettier nodes credentials --write",
-    "lint": "eslint nodes credentials package.json",
+    "format": "oxfmt .",
+    "lint": "eslint nodes credentials package.json && oxlint --deny-warnings",
     "lintfix": "eslint nodes credentials package.json --fix",
     "test": "npm run build && node --test test/*.test.js",
     "scan": "node scripts/scan.mjs",
-    "prepublishOnly": "npm run build && npm run lint && npm run scan"
+    "prepublishOnly": "npm run build && npm run lint && npm run scan",
+    "ci": "mise run ci",
+    "duplicates": "jscpd"
   },
   "files": [
     "dist"
@@ -51,13 +53,15 @@
   },
   "devDependencies": {
     "@types/node": "20.19.43",
-    "@typescript-eslint/parser": "^7.18.0",
-    "eslint": "^8.57.0",
-    "eslint-plugin-n8n-nodes-base": "^1.16.3",
+    "@typescript-eslint/parser": "8.74.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-n8n-nodes-base": "2.0.0",
     "gulp": "^5.0.0",
-    "n8n-workflow": "*",
-    "prettier": "^3.3.3",
-    "rimraf": "^5.0.10",
+    "jscpd": "5.4.3",
+    "knip": "6.49.0",
+    "n8n-workflow": "3.4.1",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
     "typescript": "^5.6.2"
   }
 }

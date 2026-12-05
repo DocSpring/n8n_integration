@@ -172,9 +172,8 @@ labels, values and output. The PDF password option is labelled "Encrypt PDF With
 
 ## Checks
 
-- `npm run build`, `npm run lint` (eslint-plugin-n8n-nodes-base, with two rules off that contradict n8n's
-  community scanner; see `.eslintrc.js`), `npm test` (builds, then `node --test` against `dist/`; HTTP is mocked and
-  the network is blocked).
+- `mise run ci` runs every check CI runs (`scripts/ci.sh`; the list and the tools are in `AGENTS.md`). `npm test`
+  builds, then runs `node --test` against `dist/`; HTTP is mocked and the network is blocked.
 - `npm run scan` (after a build) runs n8n's community package scanner on the sources and on the files `npm pack`
   would publish, as n8n's review does. It installs a pinned version of `@n8n/scan-community-package` into
   `node_modules/.cache` (not a dev dependency: its TypeScript 6 replaces our `tsc`). The scanner ignores
