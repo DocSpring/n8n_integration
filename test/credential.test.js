@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
 const packageJson = require('../package.json');
 const { DocSpringApi } = require('../dist/credentials/DocSpringApi.credentials.js');
 const { PACKAGE_VERSION, USER_AGENT } = require('../dist/nodes/DocSpring/version.js');
-const { toRfc3339, resolveBaseUrl } = require('../dist/nodes/DocSpring/GenericFunctions.js');
+const { resolveBaseUrl } = require('../dist/nodes/DocSpring/GenericFunctions.js');
+const { toRfc3339 } = require('../dist/nodes/DocSpring/params.js');
 const { NODE } = require('./helpers');
 
 test('the version in the User-Agent matches package.json', () => {

@@ -17,10 +17,10 @@ import {
 	docSpringApiRequestAllItems,
 	encodeId,
 	flattenDelivery,
-	parseList,
 	rawRequestBody,
 	verifyWebhookSignature,
 } from './GenericFunctions';
+import { parseList } from './params';
 
 // Every version 4 webhook event except webhook.* (API v2's names).
 export const EVENTS = [

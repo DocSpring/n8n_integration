@@ -6,6 +6,8 @@
 const http = require('node:http');
 const https = require('node:https');
 
+const { DocSpring } = require('../dist/nodes/DocSpring/DocSpring.node.js');
+
 function blockNetwork() {
 	const blocked = () => {
 		throw new Error('Tests must not make network requests');
@@ -167,4 +169,32 @@ function createWebhookContext({ body, rawBody, headers = {}, staticData = {}, re
 	return { context, response };
 }
 
-module.exports = { createExecuteContext, createLoadOptionsContext, createHookContext, createWebhookContext, NODE };
+// The node tests' shared setup: a template picked from the list, a run of the node, and a processed submission.
+const TEMPLATE = { __rl: true, mode: 'list', value: 'tpl_123' };
+
+async function run(options) {
+	const { context, http } = createExecuteContext(options);
+	const output = await new DocSpring().execute.call(context);
+	return { output: output[0].map((item) => item.json), requests: http.requests, http };
+}
+
+function submission(overrides = {}) {
+	return {
+		id: 'sub_1',
+		state: 'processed',
+		files: { pdf: { state: 'processed', download_url: 'https://downloads.docspring.com/sub_1.pdf' } },
+		signature_requests: [],
+		...overrides,
+	};
+}
+
+module.exports = {
+	createExecuteContext,
+	createLoadOptionsContext,
+	createHookContext,
+	createWebhookContext,
+	NODE,
+	TEMPLATE,
+	run,
+	submission,
+};

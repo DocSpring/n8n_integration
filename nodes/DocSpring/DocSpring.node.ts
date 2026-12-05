@@ -27,11 +27,11 @@ import {
 	docSpringApiRequest,
 	docSpringApiRequestAllItems,
 	encodeId,
-	errorText,
 	folderPath,
 	schemaToResourceMapperFields,
 	signerFieldNames,
 } from './GenericFunctions';
+import { errorText } from './errors';
 import { OPERATIONS } from './operations';
 
 const RESOURCES = [
