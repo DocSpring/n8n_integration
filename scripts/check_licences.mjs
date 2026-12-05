@@ -15,6 +15,51 @@ const ALLOWED = new Set([
 	'Unlicense',
 ]);
 
+// Whether an SPDX expression lets us use the package under allowed licences only: OR needs one side allowed, AND
+// both, AND binds tighter than OR, and parentheses group. `WITH` (a licence exception) is never allowed.
+function allowed(licence) {
+	if (!licence) return false;
+	const tokens = licence.match(/\(|\)|[^\s()]+/g) ?? [];
+	let i = 0;
+	const orExpression = () => {
+		let result = andExpression();
+		while (tokens[i] === 'OR') {
+			i += 1;
+			result = andExpression() || result;
+		}
+		return result;
+	};
+	const andExpression = () => {
+		let result = term();
+		while (tokens[i] === 'AND') {
+			i += 1;
+			result = term() && result;
+		}
+		return result;
+	};
+	const term = () => {
+		const token = tokens[i++];
+		if (token === '(') {
+			const result = orExpression();
+			if (tokens[i++] !== ')') throw new Error('unbalanced');
+			return result;
+		}
+		if (token === undefined) throw new Error('incomplete');
+		if (tokens[i] === 'WITH') {
+			i += 2;
+			return false;
+		}
+		return ALLOWED.has(token);
+	};
+	// Text that isn't an SPDX expression ("SEE LICENSE IN LICENSE") isn't allowed: it needs a named exception.
+	try {
+		const result = orExpression();
+		return i === tokens.length && result;
+	} catch {
+		return false;
+	}
+}
+
 const tree = JSON.parse(execFileSync('npm', ['ls', '--omit=dev', '--all', '--json', '--long'], { encoding: 'utf8' }));
 const problems = [];
 let count = 0;
@@ -24,9 +69,8 @@ function walk(deps) {
 		count += 1;
 		const manifest = JSON.parse(fs.readFileSync(path.join(dep.path, 'package.json'), 'utf8'));
 		const licence = typeof manifest.license === 'string' ? manifest.license : manifest.license?.type;
-		const parts = (licence ?? '').replace(/[()]/g, '').split(/ OR /);
-		if (!parts.some((part) => ALLOWED.has(part.trim())))
-			problems.push(`${name}@${dep.version}: ${licence ?? 'no licence'}`);
+		if (!allowed(licence)) problems.push(`${name}@${dep.version}: ${licence ?? 'no licence'}`);
+		problems.push(`${name}@${dep.version}: ${licence ?? 'no licence'}`);
 		walk(dep.dependencies);
 	}
 }
