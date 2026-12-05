@@ -72,7 +72,12 @@ describe('Submission: Create', () => {
 	test('posts to the sync host on API v2 with version and wait in the query', async () => {
 		const { output, requests } = await run({
 			params: params({
-				options: { templateVersion: '1.2.0', metadata: '{"order": 7}', expiresIn: '3600', outputFormats: ['pdf', 'png'] },
+				options: {
+					templateVersion: '1.2.0',
+					metadata: '{"order": 7}',
+					expiresIn: '3600',
+					outputFormats: ['pdf', 'png'],
+				},
 			}),
 			responses: [{ statusCode: 201, body: submission() }],
 		});
@@ -103,7 +108,10 @@ describe('Submission: Create', () => {
 		});
 		assert.equal('test' in liveFromExpression.requests[0].body, false);
 
-		const testRun = await run({ params: params({ test: 'true' }), responses: [{ statusCode: 201, body: submission() }] });
+		const testRun = await run({
+			params: params({ test: 'true' }),
+			responses: [{ statusCode: 201, body: submission() }],
+		});
 		assert.equal(testRun.requests[0].body.test, true);
 	});
 
@@ -116,18 +124,29 @@ describe('Submission: Create', () => {
 	});
 
 	test('rejects an Expires In that is not a whole number', async () => {
-		await assert.rejects(run({ params: params({ options: { expiresIn: 'soon' } }) }), /Expires In must be a whole number/);
+		await assert.rejects(
+			run({ params: params({ options: { expiresIn: 'soon' } }) }),
+			/Expires In must be a whole number/,
+		);
 	});
 
 	test('rejects metadata that is not a JSON object', async () => {
-		await assert.rejects(run({ params: params({ options: { metadata: '[1, 2]' } }) }), /Metadata must be a JSON object/);
+		await assert.rejects(
+			run({ params: params({ options: { metadata: '[1, 2]' } }) }),
+			/Metadata must be a JSON object/,
+		);
 	});
 
 	test('fails when the PDF comes back in a failure state', async () => {
 		await assert.rejects(
 			run({
 				params: params(),
-				responses: [{ statusCode: 201, body: submission({ state: 'image_download_failed', error_message: "Couldn't download logo.png" }) }],
+				responses: [
+					{
+						statusCode: 201,
+						body: submission({ state: 'image_download_failed', error_message: "Couldn't download logo.png" }),
+					},
+				],
 			}),
 			(error) => {
 				assert.equal(
@@ -218,7 +237,9 @@ describe('API errors', () => {
 		await assert.rejects(run({ params, responses: [{ statusCode: 422, body }] }), (error) => {
 			assert.equal(
 				error.description,
-				['/submissions/1/data/a: is required (Submission: sub_2)', 'Submission batch: sbb_1', 'Request ID: req_1'].join('\n'),
+				['/submissions/1/data/a: is required (Submission: sub_2)', 'Submission batch: sbb_1', 'Request ID: req_1'].join(
+					'\n',
+				),
 			);
 			return true;
 		});
@@ -226,7 +247,13 @@ describe('API errors', () => {
 
 	test('a polling timeout says how to get the PDF later', async () => {
 		const body = {
-			error: { code: 'polling_timeout', message: 'Timed out', details: [], request_id: 'req_2', submission_id: 'sub_7' },
+			error: {
+				code: 'polling_timeout',
+				message: 'Timed out',
+				details: [],
+				request_id: 'req_2',
+				submission_id: 'sub_7',
+			},
 		};
 		await assert.rejects(run({ params, responses: [{ statusCode: 504, body }] }), (error) => {
 			assert.equal(
@@ -253,7 +280,12 @@ describe('API errors', () => {
 	});
 
 	test('self-hosted requests go to the custom host', async () => {
-		const credentials = { region: 'self_hosted', customHost: ' docspring.example.com/ ', tokenId: 'a', tokenSecret: 'b' };
+		const credentials = {
+			region: 'self_hosted',
+			customHost: ' docspring.example.com/ ',
+			tokenId: 'a',
+			tokenSecret: 'b',
+		};
 		const { requests } = await run({ params, credentials, responses: [{ body: submission() }] });
 		assert.equal(requests[0].url, 'https://docspring.example.com/api/v2/submissions/sub_1');
 	});
@@ -376,13 +408,25 @@ describe('Submission: other operations', () => {
 		const failed = submission({ files: { png: { state: 'error', error_message: 'Too many pages' } } });
 		await assert.rejects(
 			run({
-				params: { resource: 'submission', operation: 'generateFiles', submissionId: 'sub_1', formats: ['png'], options: {} },
+				params: {
+					resource: 'submission',
+					operation: 'generateFiles',
+					submissionId: 'sub_1',
+					formats: ['png'],
+					options: {},
+				},
 				responses: [{ body: failed }],
 			}),
 			/couldn't make the png files \(state: error\): Too many pages/,
 		);
 		const { requests } = await run({
-			params: { resource: 'submission', operation: 'generateFiles', submissionId: 'sub_1', formats: ['png'], options: {} },
+			params: {
+				resource: 'submission',
+				operation: 'generateFiles',
+				submissionId: 'sub_1',
+				formats: ['png'],
+				options: {},
+			},
 			responses: [{ body: submission() }],
 		});
 		assert.equal(requests[0].url, 'https://sync.api.docspring.com/api/v2/submissions/sub_1/generate_files');
@@ -394,17 +438,30 @@ describe('Submission: other operations', () => {
 		const { properties } = new DocSpring().description;
 		const values = (property) => property.options.map((option) => option.value).sort();
 		const optionsOf = (resource) =>
-			properties.find((p) => p.name === 'options' && p.displayOptions?.show?.resource?.[0] === resource && p.options.some((o) => o.name === 'outputFormats'));
+			properties.find(
+				(p) =>
+					p.name === 'options' &&
+					p.displayOptions?.show?.resource?.[0] === resource &&
+					p.options.some((o) => o.name === 'outputFormats'),
+			);
 		for (const resource of ['submission', 'submissionBatch']) {
 			const outputFormats = optionsOf(resource).options.find((o) => o.name === 'outputFormats');
 			assert.deepEqual(values(outputFormats), ['docx', 'odt', 'pdf', 'png']);
 		}
-		const formats = properties.find((p) => p.name === 'formats' && p.displayOptions?.show?.operation?.[0] === 'generateFiles');
+		const formats = properties.find(
+			(p) => p.name === 'formats' && p.displayOptions?.show?.operation?.[0] === 'generateFiles',
+		);
 		assert.deepEqual(values(formats), ['docx', 'odt', 'pdf', 'png']);
 		assert.deepEqual(formats.default, ['png']);
 
 		const generated = await run({
-			params: { resource: 'submission', operation: 'generateFiles', submissionId: 'sub_1', formats: ['docx', 'odt'], options: {} },
+			params: {
+				resource: 'submission',
+				operation: 'generateFiles',
+				submissionId: 'sub_1',
+				formats: ['docx', 'odt'],
+				options: {},
+			},
 			responses: [{ body: submission({ files: { docx: { state: 'processed' }, odt: { state: 'processed' } } }) }],
 		});
 		assert.deepEqual(generated.requests[0].body, { formats: ['docx', 'odt'] });
@@ -510,7 +567,12 @@ describe('Combined PDF', () => {
 	test('Combine PDFs fails when the combined PDF failed', async () => {
 		await assert.rejects(
 			run({
-				params: { resource: 'combinedPdf', operation: 'create', sourcePdfs: { pdf: [{ type: 'submission', id: 'sub_1' }] }, options: {} },
+				params: {
+					resource: 'combinedPdf',
+					operation: 'create',
+					sourcePdfs: { pdf: [{ type: 'submission', id: 'sub_1' }] },
+					options: {},
+				},
 				responses: [{ statusCode: 201, body: { id: 'com_9', state: 'error', error_message: 'Bad PDF' } }],
 			}),
 			/couldn't combine the PDFs \(state: error\): Bad PDF/,

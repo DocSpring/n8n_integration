@@ -81,7 +81,10 @@ describe('Signature Request', () => {
 	test('leaves out checkbox fields left blank, and sends true and false as booleans', async () => {
 		const { requests } = await run({
 			params: createParams({
-				templateData: { mappingMode: 'defineBelow', value: { agree: '', subscribe: true, terms: false, company: 'Acme' } },
+				templateData: {
+					mappingMode: 'defineBelow',
+					value: { agree: '', subscribe: true, terms: false, company: 'Acme' },
+				},
 				signingLinkType: 'none',
 			}),
 			responses: [{ statusCode: 201, body: created }],
@@ -188,7 +191,9 @@ describe('Signature Request', () => {
 	test("shows DocSpring's email options only with its emails, and the link type only when you send the links", () => {
 		const { properties } = new DocSpring().description;
 		const create = properties.filter(
-			(p) => p.displayOptions?.show?.resource?.[0] === 'signatureRequest' && p.displayOptions?.show?.operation?.[0] === 'create',
+			(p) =>
+				p.displayOptions?.show?.resource?.[0] === 'signatureRequest' &&
+				p.displayOptions?.show?.operation?.[0] === 'create',
 		);
 		const byName = Object.fromEntries(create.map((p) => [p.name, p]));
 		assert.equal(byName.sendEmail.default, 'docspring');
@@ -201,7 +206,9 @@ describe('Signature Request', () => {
 
 	test('requires fields for each signer, and a provider for OAuth', async () => {
 		await assert.rejects(
-			run({ params: createParams({ signers: { signer: [{ email: 'a@example.com', fields: [], authType: 'email_link' }] } }) }),
+			run({
+				params: createParams({ signers: { signer: [{ email: 'a@example.com', fields: [], authType: 'email_link' }] } }),
+			}),
 			/Choose the fields that Signer 1 fills in/,
 		);
 		await assert.rejects(
@@ -217,11 +224,17 @@ describe('Signature Request', () => {
 				params: createParams(),
 				responses: [
 					{ statusCode: 201, body: created },
-					{ statusCode: 403, body: { error: { code: 'forbidden', message: 'Use a live API token', details: [], request_id: 'req_4' } } },
+					{
+						statusCode: 403,
+						body: { error: { code: 'forbidden', message: 'Use a live API token', details: [], request_id: 'req_4' } },
+					},
 				],
 			}),
 			(error) => {
-				assert.match(error.message, /DocSpring created submission sub_2, but couldn't create a signing link for signature request srq_1/);
+				assert.match(
+					error.message,
+					/DocSpring created submission sub_2, but couldn't create a signing link for signature request srq_1/,
+				);
 				assert.match(error.description, /DocSpring API error 403 forbidden: Use a live API token/);
 				return true;
 			},
@@ -231,7 +244,12 @@ describe('Signature Request', () => {
 	test('Create Signing Link sends the type in the body and returns the token', async () => {
 		const token = { id: 't1', type: 'api', signature_request_url: 'https://app.docspring.com/sign/1' };
 		const { output, requests } = await run({
-			params: { resource: 'signatureRequest', operation: 'createSigningLink', signatureRequestId: 'srq_1', linkType: 'api' },
+			params: {
+				resource: 'signatureRequest',
+				operation: 'createSigningLink',
+				signatureRequestId: 'srq_1',
+				linkType: 'api',
+			},
 			responses: [{ statusCode: 201, body: token }],
 		});
 		assert.equal(requests[0].url, 'https://api.docspring.com/api/v2/signature_requests/srq_1/tokens');
@@ -286,11 +304,17 @@ describe('Template', () => {
 					options: {},
 				},
 				responses: [
-					{ statusCode: 201, body: { id: 'tpl_9', document: { state: 'download_failed', error_message: '404 from example.com' } } },
+					{
+						statusCode: 201,
+						body: { id: 'tpl_9', document: { state: 'download_failed', error_message: '404 from example.com' } },
+					},
 				],
 			}),
 			(error) => {
-				assert.equal(error.message, "DocSpring couldn't process the template's PDF (state: download_failed): 404 from example.com");
+				assert.equal(
+					error.message,
+					"DocSpring couldn't process the template's PDF (state: download_failed): 404 from example.com",
+				);
 				assert.equal(error.description, 'Template: tpl_9');
 				return true;
 			},
@@ -353,7 +377,12 @@ describe('Template', () => {
 		assert.deepEqual(copied.requests[0].body, { name: 'Copy' });
 
 		const copiedToRoot = await run({
-			params: { resource: 'template', operation: 'copy', templateId: TEMPLATE, options: { folderId: 'root', version: '1.0.0' } },
+			params: {
+				resource: 'template',
+				operation: 'copy',
+				templateId: TEMPLATE,
+				options: { folderId: 'root', version: '1.0.0' },
+			},
 			responses: [{ statusCode: 201, body: { id: 'tpl_125' } }],
 		});
 		assert.deepEqual(copiedToRoot.requests[0].body, { parent_folder_id: null, version: '1.0.0' });
@@ -361,7 +390,12 @@ describe('Template', () => {
 
 	test('Get Many filters by name and folder', async () => {
 		const { output, requests } = await run({
-			params: { resource: 'template', operation: 'getMany', returnAll: true, filters: { query: 'lease', folderId: 'fld_1' } },
+			params: {
+				resource: 'template',
+				operation: 'getMany',
+				returnAll: true,
+				filters: { query: 'lease', folderId: 'fld_1' },
+			},
 			responses: [{ body: { data: [{ id: 'tpl_1' }], next_cursor: null } }],
 		});
 		assert.deepEqual(requests[0].qs, { query: 'lease', parent_folder_id: 'fld_1', limit: 100 });
@@ -396,14 +430,24 @@ describe('Template Field and Folder', () => {
 
 	test('Add and Update send the fields array; Remove sends integer field IDs', async () => {
 		const added = await run({
-			params: { resource: 'templateField', operation: 'add', templateId: TEMPLATE, fields: '[{"name": "a", "type": "string"}]' },
+			params: {
+				resource: 'templateField',
+				operation: 'add',
+				templateId: TEMPLATE,
+				fields: '[{"name": "a", "type": "string"}]',
+			},
 			responses: [{ statusCode: 201, body: { fields: [] } }],
 		});
 		assert.equal(added.requests[0].method, 'POST');
 		assert.deepEqual(added.requests[0].body, { fields: [{ name: 'a', type: 'string' }] });
 
 		const updated = await run({
-			params: { resource: 'templateField', operation: 'update', templateId: TEMPLATE, fields: { fields: [{ id: 3, required: false }] } },
+			params: {
+				resource: 'templateField',
+				operation: 'update',
+				templateId: TEMPLATE,
+				fields: { fields: [{ id: 3, required: false }] },
+			},
 			responses: [{ body: { fields: [] } }],
 		});
 		assert.equal(updated.requests[0].method, 'PUT');
@@ -430,7 +474,13 @@ describe('Template Field and Folder', () => {
 		assert.deepEqual(created.requests[0].body, { name: 'Leases', parent_folder_id: 'fld_1' });
 
 		const listed = await run({
-			params: { resource: 'folder', operation: 'getMany', returnAll: false, limit: 5, filters: { parentFolderId: 'fld_1' } },
+			params: {
+				resource: 'folder',
+				operation: 'getMany',
+				returnAll: false,
+				limit: 5,
+				filters: { parentFolderId: 'fld_1' },
+			},
 			responses: [{ body: { data: [{ id: 'fld_2' }], next_cursor: null } }],
 		});
 		assert.deepEqual(listed.requests[0].qs, { parent_folder_id: 'fld_1', limit: 5 });
@@ -441,13 +491,22 @@ describe('IDs in paths', () => {
 	const cases = [
 		['Submission ID', { resource: 'submission', operation: 'get', submissionId: '..' }],
 		['Submission ID', { resource: 'submission', operation: 'expire', submissionId: ' .. ' }],
-		['Submission ID', { resource: 'submission', operation: 'generateFiles', submissionId: '.', formats: ['png'], options: {} }],
+		[
+			'Submission ID',
+			{ resource: 'submission', operation: 'generateFiles', submissionId: '.', formats: ['png'], options: {} },
+		],
 		['Submission Batch ID', { resource: 'submissionBatch', operation: 'get', submissionBatchId: '..', options: {} }],
 		['Combined PDF ID', { resource: 'combinedPdf', operation: 'get', combinedPdfId: '.' }],
 		['Signature Request ID', { resource: 'signatureRequest', operation: 'get', signatureRequestId: '..' }],
-		['Signature Request ID', { resource: 'signatureRequest', operation: 'createSigningLink', signatureRequestId: '..', linkType: 'api' }],
+		[
+			'Signature Request ID',
+			{ resource: 'signatureRequest', operation: 'createSigningLink', signatureRequestId: '..', linkType: 'api' },
+		],
 		['Template ID', { resource: 'template', operation: 'get', templateId: { mode: 'id', value: '..' } }],
-		['Template ID', { resource: 'template', operation: 'move', templateId: { mode: 'id', value: '.' }, folderId: 'root' }],
+		[
+			'Template ID',
+			{ resource: 'template', operation: 'move', templateId: { mode: 'id', value: '.' }, folderId: 'root' },
+		],
 		[
 			'Template ID',
 			{
@@ -459,7 +518,10 @@ describe('IDs in paths', () => {
 				options: {},
 			},
 		],
-		['Template ID', { resource: 'templateField', operation: 'remove', templateId: { mode: 'id', value: '..' }, fieldIds: [1] }],
+		[
+			'Template ID',
+			{ resource: 'templateField', operation: 'remove', templateId: { mode: 'id', value: '..' }, fieldIds: [1] },
+		],
 	];
 
 	for (const [label, params] of cases) {
@@ -545,7 +607,10 @@ describe('rate limits', () => {
 			await assert.rejects(new DocSpring().execute.call(context), (error) => {
 				assert.equal(error.constructor.name, 'NodeApiError');
 				assert.equal(error.httpCode, '429');
-				assert.match(error.message, /^DocSpring API error 429 rate_limited: This account has made too many API requests/);
+				assert.match(
+					error.message,
+					/^DocSpring API error 429 rate_limited: This account has made too many API requests/,
+				);
 				assert.match(error.description, /Request ID: req_429/);
 				return true;
 			});
@@ -578,7 +643,11 @@ describe('rate limits', () => {
 			test: true,
 			options: {},
 		};
-		const created = submission({ id: 'sub_2', state: 'waiting_for_signature_requests', signature_requests: [{ id: 'srq_1' }] });
+		const created = submission({
+			id: 'sub_2',
+			state: 'waiting_for_signature_requests',
+			signature_requests: [{ id: 'srq_1' }],
+		});
 		await withWaits(async (waits) => {
 			const { output, requests } = await run({
 				params,
@@ -596,10 +665,19 @@ describe('rate limits', () => {
 			await assert.rejects(
 				run({
 					params,
-					responses: [{ statusCode: 201, body: created }, rateLimited('5'), rateLimited('5'), rateLimited('5'), rateLimited('5')],
+					responses: [
+						{ statusCode: 201, body: created },
+						rateLimited('5'),
+						rateLimited('5'),
+						rateLimited('5'),
+						rateLimited('5'),
+					],
 				}),
 				(error) => {
-					assert.match(error.message, /DocSpring created submission sub_2, but couldn't create a signing link for signature request srq_1/);
+					assert.match(
+						error.message,
+						/DocSpring created submission sub_2, but couldn't create a signing link for signature request srq_1/,
+					);
 					assert.match(error.description, /DocSpring API error 429 rate_limited/);
 					return true;
 				},
@@ -613,7 +691,13 @@ describe("n8n's layout rules", () => {
 	const topLevel = (resource, operation) =>
 		properties.filter((p) => {
 			const show = p.displayOptions && p.displayOptions.show;
-			return show && show.resource && show.resource.includes(resource) && show.operation && show.operation.includes(operation);
+			return (
+				show &&
+				show.resource &&
+				show.resource.includes(resource) &&
+				show.operation &&
+				show.operation.includes(operation)
+			);
 		});
 
 	test('optional inputs are in an Options or Filters collection, not at the top level', () => {
@@ -655,7 +739,13 @@ describe("n8n's layout rules", () => {
 		const shown = (templateType) =>
 			options.options
 				.filter((option) =>
-					NodeHelpers.displayParameterPath({ resource: 'template', operation: 'create', templateType, options: {} }, option, 'options', null, description),
+					NodeHelpers.displayParameterPath(
+						{ resource: 'template', operation: 'create', templateType, options: {} },
+						option,
+						'options',
+						null,
+						description,
+					),
 				)
 				.map((option) => option.name)
 				.sort();
@@ -670,12 +760,22 @@ describe("n8n's layout rules", () => {
 
 	test('the read operations and batches send the Template Version option', async () => {
 		const get = await run({
-			params: { resource: 'template', operation: 'getPageImages', templateId: TEMPLATE, options: { templateVersion: '1.0.0' } },
+			params: {
+				resource: 'template',
+				operation: 'getPageImages',
+				templateId: TEMPLATE,
+				options: { templateVersion: '1.0.0' },
+			},
 			responses: [{ body: { page_images: [] } }],
 		});
 		assert.deepEqual(get.requests[0].qs, { version: '1.0.0' });
 		const fields = await run({
-			params: { resource: 'templateField', operation: 'getMany', templateId: TEMPLATE, options: { templateVersion: 'latest' } },
+			params: {
+				resource: 'templateField',
+				operation: 'getMany',
+				templateId: TEMPLATE,
+				options: { templateVersion: 'latest' },
+			},
 			responses: [{ body: { fields: [] } }],
 		});
 		assert.deepEqual(fields.requests[0].qs, { version: 'latest' });

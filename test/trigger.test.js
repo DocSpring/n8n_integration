@@ -44,7 +44,7 @@ describe('events', () => {
 });
 
 describe('webhook lifecycle', () => {
-	test("create posts a flat API v2 webhook without a version and stores its ID and secret", async () => {
+	test('create posts a flat API v2 webhook without a version and stores its ID and secret', async () => {
 		const staticData = {};
 		const { context, http } = createHookContext({
 			params: {
@@ -117,7 +117,12 @@ describe('webhook lifecycle', () => {
 
 		const gone = createHookContext({
 			staticData: { webhookId: 'whk_1', webhookSecret: 'shh' },
-			responses: [{ statusCode: 404, body: { error: { code: 'not_found', message: 'No webhook', details: [], request_id: 'r' } } }],
+			responses: [
+				{
+					statusCode: 404,
+					body: { error: { code: 'not_found', message: 'No webhook', details: [], request_id: 'r' } },
+				},
+			],
 		});
 		assert.equal(await hooks.checkExists.call(gone.context), false);
 		assert.deepEqual(gone.staticData, {});
@@ -135,14 +140,21 @@ describe('webhook lifecycle', () => {
 
 		const alreadyGone = createHookContext({
 			staticData: { webhookId: 'whk_1' },
-			responses: [{ statusCode: 404, body: { error: { code: 'not_found', message: 'No webhook', details: [], request_id: 'r' } } }],
+			responses: [
+				{
+					statusCode: 404,
+					body: { error: { code: 'not_found', message: 'No webhook', details: [], request_id: 'r' } },
+				},
+			],
 		});
 		assert.equal(await hooks.delete.call(alreadyGone.context), true);
 		assert.deepEqual(alreadyGone.staticData, {});
 
 		const failing = createHookContext({
 			staticData: { webhookId: 'whk_1' },
-			responses: [{ statusCode: 500, body: { error: { code: 'server_error', message: 'Oops', details: [], request_id: 'r' } } }],
+			responses: [
+				{ statusCode: 500, body: { error: { code: 'server_error', message: 'Oops', details: [], request_id: 'r' } } },
+			],
 		});
 		await assert.rejects(hooks.delete.call(failing.context), /DocSpring API error 500 server_error: Oops/);
 		assert.deepEqual(failing.staticData, { webhookId: 'whk_1' });
@@ -197,7 +209,7 @@ describe('IDs in paths', () => {
 });
 
 describe('template filter', () => {
-	test('fails before creating the webhook when template IDs are set with events that templates can\'t filter', async () => {
+	test("fails before creating the webhook when template IDs are set with events that templates can't filter", async () => {
 		const { context, http, staticData } = createHookContext({
 			params: {
 				events: ['submission.processed', 'combined_pdf.processed', 'folder.created', 'signature_request.completed'],
@@ -248,13 +260,19 @@ describe('template filter', () => {
 describe('webhook signatures', () => {
 	const SECRET = 'whsec_test_secret';
 	// Key order and spacing differ from JSON.stringify's, as a server's JSON may: only the bytes received verify.
-	const RAW = '{"event_type": "submission.processed",\n  "id":"evt_1", "created_at":"2026-06-27T03:16:07Z","data":{"id":"sub_1","state":"processed"}}';
+	const RAW =
+		'{"event_type": "submission.processed",\n  "id":"evt_1", "created_at":"2026-06-27T03:16:07Z","data":{"id":"sub_1","state":"processed"}}';
 	const BODY = JSON.parse(RAW);
 	const T = '1782532874';
 	const sign = (payload, secret = SECRET) => crypto.createHmac('sha256', secret).update(payload, 'utf8').digest('hex');
 	const header = (...signatures) => [`t=${T}`, ...signatures.map((signature) => `v1=${signature}`)].join(',');
 
-	async function deliver({ rawBody = Buffer.from(RAW, 'utf8'), signature, staticData = { webhookId: 'whk_1', webhookSecret: SECRET }, readLater }) {
+	async function deliver({
+		rawBody = Buffer.from(RAW, 'utf8'),
+		signature,
+		staticData = { webhookId: 'whk_1', webhookSecret: SECRET },
+		readLater,
+	}) {
 		const headers = signature === undefined ? {} : { 'x-docspring-signature': signature };
 		const { context, response } = createWebhookContext({ body: BODY, rawBody, headers, staticData, readLater });
 		const result = await new DocSpringTrigger().webhook.call(context);
@@ -290,7 +308,9 @@ describe('webhook signatures', () => {
 
 	test('a changed body, timestamp or secret is rejected with a 401 and nothing is output', async () => {
 		const signature = sign(`${T}.${RAW}`);
-		assertRejected(await deliver({ rawBody: Buffer.from(RAW.replace('processed', 'failed')), signature: header(signature) }));
+		assertRejected(
+			await deliver({ rawBody: Buffer.from(RAW.replace('processed', 'failed')), signature: header(signature) }),
+		);
 		assertRejected(await deliver({ signature: `t=1782532875,v1=${signature}` }));
 		assertRejected(await deliver({ signature: header(sign(`${T}.${RAW}`, 'another_secret')) }));
 	});

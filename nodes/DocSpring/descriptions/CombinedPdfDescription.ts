@@ -110,9 +110,13 @@ export const combinedPdfFields: INodeProperties[] = [
 			passwordOption,
 			{
 				...expiresInOption,
-				description: 'Seconds after the PDF is generated until it is deleted. Left out, it is kept until you delete it.',
+				description:
+					'Seconds after the PDF is generated until it is deleted. Left out, it is kept until you delete it.',
 			},
-			{ ...metadataOption, description: 'Your own data about the combined PDF, such as an ID from your app (a JSON object)' },
+			{
+				...metadataOption,
+				description: 'Your own data about the combined PDF, such as an ID from your app (a JSON object)',
+			},
 			waitOption(
 				'Wait for PDF',
 				'Whether to wait until the PDF has been generated. Turn it off to get the pending combined PDF straight away.',

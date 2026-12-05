@@ -89,7 +89,8 @@ const expireSubmission: Operation = async function (i) {
 const generateFiles: Operation = async function (i) {
 	const id = requiredString(this, 'submissionId', 'Submission ID', i);
 	const formats = parseList(this.getNodeParameter('formats', i, []));
-	if (formats.length === 0) throw new NodeOperationError(this.getNode(), 'Choose at least one format', { itemIndex: i });
+	if (formats.length === 0)
+		throw new NodeOperationError(this.getNode(), 'Choose at least one format', { itemIndex: i });
 	const options = optionsParam(this, i);
 	const submission = (await request(
 		this,
@@ -155,7 +156,11 @@ const getSubmissionBatch: Operation = async function (i) {
 	const options = optionsParam(this, i);
 	const qs: IDataObject = {};
 	if (toBoolean(options.includeData, 'Include Data', this.getNode(), i)) qs.include_data = true;
-	return request(this, { method: 'GET', path: `/submissions/batches/${pathId(this, id, 'Submission Batch ID', i)}`, qs }, i);
+	return request(
+		this,
+		{ method: 'GET', path: `/submissions/batches/${pathId(this, id, 'Submission Batch ID', i)}`, qs },
+		i,
+	);
 };
 
 // ─── Combined PDFs ────────────────────────────────────────────────────────────
@@ -169,7 +174,8 @@ const combinePdfs: Operation = async function (i) {
 		const type = String(row.type || 'submission');
 		const value = (key: string) => (row[key] === undefined || row[key] === null ? '' : String(row[key]).trim());
 		if (type === 'url') {
-			if (!value('url')) throw new NodeOperationError(node, `Enter the URL of source PDF ${index + 1}`, { itemIndex: i });
+			if (!value('url'))
+				throw new NodeOperationError(node, `Enter the URL of source PDF ${index + 1}`, { itemIndex: i });
 			return { type, url: value('url') };
 		}
 		if (!value('id')) throw new NodeOperationError(node, `Enter the ID of source PDF ${index + 1}`, { itemIndex: i });
@@ -222,7 +228,12 @@ const createSignatureRequest: Operation = async function (i) {
 
 	const submission = await create(
 		this,
-		{ method: 'POST', path: `/templates/${pathId(this, templateId, 'Template ID', i)}/submissions`, qs: versionQuery(this, i), body },
+		{
+			method: 'POST',
+			path: `/templates/${pathId(this, templateId, 'Template ID', i)}/submissions`,
+			qs: versionQuery(this, i),
+			body,
+		},
 		'submission',
 		i,
 	);
@@ -270,19 +281,35 @@ const createSignatureRequest: Operation = async function (i) {
 const createSigningLink: Operation = async function (i) {
 	const id = requiredString(this, 'signatureRequestId', 'Signature Request ID', i);
 	const type = stringParam(this, 'linkType', i) || 'email';
-	return request(this, { method: 'POST', path: `/signature_requests/${pathId(this, id, 'Signature Request ID', i)}/tokens`, body: { type } }, i);
+	return request(
+		this,
+		{
+			method: 'POST',
+			path: `/signature_requests/${pathId(this, id, 'Signature Request ID', i)}/tokens`,
+			body: { type },
+		},
+		i,
+	);
 };
 
 const getSignatureRequest: Operation = async function (i) {
 	const id = requiredString(this, 'signatureRequestId', 'Signature Request ID', i);
-	return request(this, { method: 'GET', path: `/signature_requests/${pathId(this, id, 'Signature Request ID', i)}` }, i);
+	return request(
+		this,
+		{ method: 'GET', path: `/signature_requests/${pathId(this, id, 'Signature Request ID', i)}` },
+		i,
+	);
 };
 
 // ─── Templates ────────────────────────────────────────────────────────────────
 
 const getTemplate: Operation = async function (i) {
 	const id = templateIdParam(this, i);
-	return request(this, { method: 'GET', path: `/templates/${pathId(this, id, 'Template ID', i)}`, qs: versionQuery(this, i) }, i);
+	return request(
+		this,
+		{ method: 'GET', path: `/templates/${pathId(this, id, 'Template ID', i)}`, qs: versionQuery(this, i) },
+		i,
+	);
 };
 
 const getManyTemplates: Operation = async function (i) {
@@ -370,7 +397,11 @@ const moveTemplate: Operation = async function (i) {
 	}
 	return request(
 		this,
-		{ method: 'POST', path: `/templates/${pathId(this, id, 'Template ID', i)}/move`, body: { parent_folder_id: folderId } },
+		{
+			method: 'POST',
+			path: `/templates/${pathId(this, id, 'Template ID', i)}/move`,
+			body: { parent_folder_id: folderId },
+		},
 		i,
 	);
 };
@@ -380,12 +411,20 @@ const publishTemplateVersion: Operation = async function (i) {
 	const body: IDataObject = { version_type: stringParam(this, 'versionType', i) || 'patch' };
 	const description = stringParam(this, 'options.versionDescription', i);
 	if (description) body.description = description;
-	return request(this, { method: 'POST', path: `/templates/${pathId(this, id, 'Template ID', i)}/publish_version`, body }, i);
+	return request(
+		this,
+		{ method: 'POST', path: `/templates/${pathId(this, id, 'Template ID', i)}/publish_version`, body },
+		i,
+	);
 };
 
 const getTemplatePageImages: Operation = async function (i) {
 	const id = templateIdParam(this, i);
-	return request(this, { method: 'GET', path: `/templates/${pathId(this, id, 'Template ID', i)}/page_images`, qs: versionQuery(this, i) }, i);
+	return request(
+		this,
+		{ method: 'GET', path: `/templates/${pathId(this, id, 'Template ID', i)}/page_images`, qs: versionQuery(this, i) },
+		i,
+	);
 };
 
 // ─── Template fields ──────────────────────────────────────────────────────────
@@ -403,13 +442,21 @@ const getManyTemplateFields: Operation = async function (i) {
 const addTemplateFields: Operation = async function (i) {
 	const id = templateIdParam(this, i);
 	const fields = parseJsonArrayOfObjects(this.getNodeParameter('fields', i), 'Fields', this.getNode(), i, 'fields');
-	return request(this, { method: 'POST', path: `/templates/${pathId(this, id, 'Template ID', i)}/fields`, body: { fields } }, i);
+	return request(
+		this,
+		{ method: 'POST', path: `/templates/${pathId(this, id, 'Template ID', i)}/fields`, body: { fields } },
+		i,
+	);
 };
 
 const updateTemplateFields: Operation = async function (i) {
 	const id = templateIdParam(this, i);
 	const fields = parseJsonArrayOfObjects(this.getNodeParameter('fields', i), 'Fields', this.getNode(), i, 'fields');
-	return request(this, { method: 'PUT', path: `/templates/${pathId(this, id, 'Template ID', i)}/fields`, body: { fields } }, i);
+	return request(
+		this,
+		{ method: 'PUT', path: `/templates/${pathId(this, id, 'Template ID', i)}/fields`, body: { fields } },
+		i,
+	);
 };
 
 const removeTemplateFields: Operation = async function (i) {
@@ -420,7 +467,11 @@ const removeTemplateFields: Operation = async function (i) {
 	}
 	return request(
 		this,
-		{ method: 'POST', path: `/templates/${pathId(this, id, 'Template ID', i)}/fields/remove`, body: { field_ids: fieldIds } },
+		{
+			method: 'POST',
+			path: `/templates/${pathId(this, id, 'Template ID', i)}/fields/remove`,
+			body: { field_ids: fieldIds },
+		},
 		i,
 	);
 };

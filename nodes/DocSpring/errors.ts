@@ -169,7 +169,8 @@ export function generatedFilesFailure(submission: unknown, formats: string[]): E
 	for (const format of formats) {
 		const file = submission.files[format];
 		if (isObject(file) && file.state === 'error') {
-			const message = typeof file.error_message === 'string' && file.error_message ? file.error_message : 'No error message';
+			const message =
+				typeof file.error_message === 'string' && file.error_message ? file.error_message : 'No error message';
 			return {
 				message: `DocSpring couldn't make the ${format} files (state: error): ${message}`,
 				description: `Submission: ${submission.id}`,

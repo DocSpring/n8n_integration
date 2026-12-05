@@ -23,7 +23,9 @@ blockNetwork();
 const NODE = { id: 'node-1', name: 'DocSpring', type: 'docSpring', typeVersion: 1, position: [0, 0], parameters: {} };
 
 function getPath(object, path) {
-	return path.split('.').reduce((value, key) => (value === undefined || value === null ? undefined : value[key]), object);
+	return path
+		.split('.')
+		.reduce((value, key) => (value === undefined || value === null ? undefined : value[key]), object);
 }
 
 function lookupParameter(params, name, itemIndex, fallback, options, hasFallback) {

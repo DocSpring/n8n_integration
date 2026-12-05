@@ -49,7 +49,10 @@ test('hosts by region', () => {
 	assert.equal(resolveBaseUrl({ region: 'us' }, true, NODE), 'https://sync.api.docspring.com');
 	assert.equal(resolveBaseUrl({ region: 'eu' }, false, NODE), 'https://api-eu.docspring.com');
 	assert.equal(resolveBaseUrl({ region: 'eu' }, true, NODE), 'https://sync.api-eu.docspring.com');
-	assert.equal(resolveBaseUrl({ region: 'self_hosted', customHost: 'http://pdf.local:3000/' }, true, NODE), 'http://pdf.local:3000');
+	assert.equal(
+		resolveBaseUrl({ region: 'self_hosted', customHost: 'http://pdf.local:3000/' }, true, NODE),
+		'http://pdf.local:3000',
+	);
 	assert.throws(() => resolveBaseUrl({ region: 'self_hosted', customHost: ' ' }, false, NODE), /Self-Hosted Host/);
 });
 

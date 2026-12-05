@@ -75,24 +75,24 @@ a new node version (n8n keeps each saved node's `typeVersion`).
 
 ## Operations
 
-| Resource | Operation | API v2 |
-| --- | --- | --- |
-| Submission | Create (value `generatePdf`) | `POST /templates/{id}/submissions` (sync) |
-| | Check Data | `POST /templates/{id}/submissions/validate` (returns `valid` and the error; doesn't throw) |
-| | Get / Get Many | `GET /submissions/{id}` / `GET /submissions` (`template_id`, `test`, `created_after/before`, `include_data`) |
-| | Generate Files | `POST /submissions/{id}/generate_files` (sync) |
-| | Expire | `DELETE /submissions/{id}` |
-| Submission Batch | Create / Get | `POST /submissions/batches` (sync) / `GET /submissions/batches/{id}` |
-| Combined PDF | Combine PDFs / Get | `POST /combined_pdfs` (sync) / `GET /combined_pdfs/{id}` |
-| Signature Request | Create | `POST /templates/{id}/submissions` with `signature_requests` (standard host), then, when you send the links, `POST /signature_requests/{id}/tokens` per signer |
-| | Create Signing Link / Get | `POST /signature_requests/{id}/tokens` (`type` in the body) / `GET /signature_requests/{id}` |
-| Template | Create | `POST /templates` (sync; `document_url`, or `document_base64` + `filename` from a binary field, up to 7 MB) |
-| | Get / Get Many | `GET /templates/{id}` / `GET /templates` (`query`, `parent_folder_id`) |
-| | Replace PDF | `PUT /templates/{id}/document` (sync) |
-| | Copy / Move / Publish Version | `POST /templates/{id}/copy`, `/move`, `/publish_version` |
-| | Get Page Images | `GET /templates/{id}/page_images` |
-| Template Field | Get Many / Add / Update / Remove | `GET`, `POST`, `PUT /templates/{id}/fields`, `POST /templates/{id}/fields/remove` |
-| Folder | Get Many / Create | `GET /folders` / `POST /folders` |
+| Resource          | Operation                        | API v2                                                                                                                                                         |
+| ----------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Submission        | Create (value `generatePdf`)     | `POST /templates/{id}/submissions` (sync)                                                                                                                      |
+|                   | Check Data                       | `POST /templates/{id}/submissions/validate` (returns `valid` and the error; doesn't throw)                                                                     |
+|                   | Get / Get Many                   | `GET /submissions/{id}` / `GET /submissions` (`template_id`, `test`, `created_after/before`, `include_data`)                                                   |
+|                   | Generate Files                   | `POST /submissions/{id}/generate_files` (sync)                                                                                                                 |
+|                   | Expire                           | `DELETE /submissions/{id}`                                                                                                                                     |
+| Submission Batch  | Create / Get                     | `POST /submissions/batches` (sync) / `GET /submissions/batches/{id}`                                                                                           |
+| Combined PDF      | Combine PDFs / Get               | `POST /combined_pdfs` (sync) / `GET /combined_pdfs/{id}`                                                                                                       |
+| Signature Request | Create                           | `POST /templates/{id}/submissions` with `signature_requests` (standard host), then, when you send the links, `POST /signature_requests/{id}/tokens` per signer |
+|                   | Create Signing Link / Get        | `POST /signature_requests/{id}/tokens` (`type` in the body) / `GET /signature_requests/{id}`                                                                   |
+| Template          | Create                           | `POST /templates` (sync; `document_url`, or `document_base64` + `filename` from a binary field, up to 7 MB)                                                    |
+|                   | Get / Get Many                   | `GET /templates/{id}` / `GET /templates` (`query`, `parent_folder_id`)                                                                                         |
+|                   | Replace PDF                      | `PUT /templates/{id}/document` (sync)                                                                                                                          |
+|                   | Copy / Move / Publish Version    | `POST /templates/{id}/copy`, `/move`, `/publish_version`                                                                                                       |
+|                   | Get Page Images                  | `GET /templates/{id}/page_images`                                                                                                                              |
+| Template Field    | Get Many / Add / Update / Remove | `GET`, `POST`, `PUT /templates/{id}/fields`, `POST /templates/{id}/fields/remove`                                                                              |
+| Folder            | Get Many / Create                | `GET /folders` / `POST /folders`                                                                                                                               |
 
 Responses are the API v2 resources as returned. Get Many operations output one item per resource (Template Field Get
 Many: one per field). Create Signature Request adds `signing_url` to each signature request, plus

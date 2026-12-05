@@ -12,13 +12,7 @@ import {
 	docSpringApiRequestAllItems,
 	encodeId,
 } from './GenericFunctions';
-import {
-	parseJsonObject,
-	parseList,
-	toBoolean,
-	toInteger,
-	withoutEmptyValues,
-} from './params';
+import { parseJsonObject, parseList, toBoolean, toInteger, withoutEmptyValues } from './params';
 
 export type Result = IDataObject | IDataObject[];
 export type Operation = (this: IExecuteFunctions, i: number) => Promise<Result>;
@@ -73,7 +67,12 @@ export async function request(ctx: IExecuteFunctions, apiRequest: ApiRequest, i:
 }
 
 // Creates a record and fails when it comes back in a failure state.
-export async function create(ctx: IExecuteFunctions, apiRequest: ApiRequest, kind: RecordKind, i: number): Promise<IDataObject> {
+export async function create(
+	ctx: IExecuteFunctions,
+	apiRequest: ApiRequest,
+	kind: RecordKind,
+	i: number,
+): Promise<IDataObject> {
 	const record = (await request(ctx, apiRequest, i)) as IDataObject;
 	throwFailure(ctx, recordFailure(kind, record), i);
 	return record;
@@ -184,7 +183,9 @@ export function folderValue(value: unknown): string | null | undefined {
 
 export async function list(ctx: IExecuteFunctions, apiRequest: ApiRequest, i: number): Promise<IDataObject[]> {
 	const returnAll = toBoolean(ctx.getNodeParameter('returnAll', i, false), 'Return All', ctx.getNode(), i);
-	const limit = returnAll ? Infinity : (toInteger(ctx.getNodeParameter('limit', i, 50), 'Limit', ctx.getNode(), i) ?? 50);
+	const limit = returnAll
+		? Infinity
+		: (toInteger(ctx.getNodeParameter('limit', i, 50), 'Limit', ctx.getNode(), i) ?? 50);
 	return docSpringApiRequestAllItems.call(ctx, apiRequest, limit, i);
 }
 

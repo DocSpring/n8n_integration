@@ -124,7 +124,7 @@ export class DocSpringTrigger implements INodeType {
 						typeOptions: { loadOptionsMethod: 'getTemplates' },
 						default: [],
 						description:
-							"Only receive events for these templates. Works with submission, signature request and template events only: other events can't be filtered by template, so leave this empty to receive them. Choose from the list, or specify IDs using an <a href=\"https://docs.n8n.io/code/expressions/\">expression</a>.",
+							'Only receive events for these templates. Works with submission, signature request and template events only: other events can\'t be filtered by template, so leave this empty to receive them. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 					},
 				],
 			},
@@ -140,7 +140,10 @@ export class DocSpringTrigger implements INodeType {
 					PICKER_MAX_ITEMS,
 				);
 				return templates
-					.map((template) => ({ name: (template.name as string) || (template.id as string), value: template.id as string }))
+					.map((template) => ({
+						name: (template.name as string) || (template.id as string),
+						value: template.id as string,
+					}))
 					.sort((a, b) => a.name.localeCompare(b.name));
 			},
 		},
@@ -161,7 +164,8 @@ export class DocSpringTrigger implements INodeType {
 					if (webhook.url !== this.getNodeWebhookUrl('default')) return false;
 					// Version 1 and 2 webhooks aren't signed, even with a secret.
 					const signed = webhook.version === undefined || Number(webhook.version) >= 3;
-					if (signed && typeof webhook.secret === 'string' && webhook.secret) webhookData.webhookSecret = webhook.secret;
+					if (signed && typeof webhook.secret === 'string' && webhook.secret)
+						webhookData.webhookSecret = webhook.secret;
 					return true;
 				} catch (error) {
 					if (!isNotFound(error)) {
@@ -193,7 +197,10 @@ export class DocSpringTrigger implements INodeType {
 				const body: IDataObject = {
 					url: this.getNodeWebhookUrl('default'),
 					event_types: events,
-					include_submission_data: String(options.includeSubmissionData ?? true).trim().toLowerCase() !== 'false',
+					include_submission_data:
+						String(options.includeSubmissionData ?? true)
+							.trim()
+							.toLowerCase() !== 'false',
 				};
 				const workflowName = this.getWorkflow().name;
 				body.name = workflowName ? `n8n: ${workflowName}`.slice(0, 255) : 'n8n';
@@ -201,7 +208,11 @@ export class DocSpringTrigger implements INodeType {
 				if (mode === 'live' || mode === 'test') body.mode = mode;
 				if (templateIds.length) body.template_ids = templateIds;
 
-				const webhook = (await docSpringApiRequest.call(this, { method: 'POST', path: '/webhooks', body })) as IDataObject;
+				const webhook = (await docSpringApiRequest.call(this, {
+					method: 'POST',
+					path: '/webhooks',
+					body,
+				})) as IDataObject;
 				if (!webhook?.id) return false;
 				const webhookData = this.getWorkflowStaticData('node');
 				webhookData.webhookId = webhook.id as string;
