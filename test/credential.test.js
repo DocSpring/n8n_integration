@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
 const packageJson = require('../package.json');
 const { DocSpringApi } = require('../dist/credentials/DocSpringApi.credentials.js');
 const { PACKAGE_VERSION, USER_AGENT } = require('../dist/nodes/DocSpring/version.js');
-const { toRfc3339, resolveBaseUrl } = require('../dist/nodes/DocSpring/GenericFunctions.js');
+const { resolveBaseUrl } = require('../dist/nodes/DocSpring/GenericFunctions.js');
+const { toRfc3339 } = require('../dist/nodes/DocSpring/params.js');
 const { NODE } = require('./helpers');
 
 test('the version in the User-Agent matches package.json', () => {
@@ -48,7 +49,10 @@ test('hosts by region', () => {
 	assert.equal(resolveBaseUrl({ region: 'us' }, true, NODE), 'https://sync.api.docspring.com');
 	assert.equal(resolveBaseUrl({ region: 'eu' }, false, NODE), 'https://api-eu.docspring.com');
 	assert.equal(resolveBaseUrl({ region: 'eu' }, true, NODE), 'https://sync.api-eu.docspring.com');
-	assert.equal(resolveBaseUrl({ region: 'self_hosted', customHost: 'http://pdf.local:3000/' }, true, NODE), 'http://pdf.local:3000');
+	assert.equal(
+		resolveBaseUrl({ region: 'self_hosted', customHost: 'http://pdf.local:3000/' }, true, NODE),
+		'http://pdf.local:3000',
+	);
 	assert.throws(() => resolveBaseUrl({ region: 'self_hosted', customHost: ' ' }, false, NODE), /Self-Hosted Host/);
 });
 

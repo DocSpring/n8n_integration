@@ -27,7 +27,17 @@ const SCHEMA = {
 describe('pickers', () => {
 	test('the template picker searches by name and pages by cursor', async () => {
 		const { context, http } = createLoadOptionsContext({
-			responses: [{ body: { data: [{ id: 'tpl_1', name: 'Lease' }, { id: 'tpl_2', name: null }], next_cursor: 'tpl_2' } }],
+			responses: [
+				{
+					body: {
+						data: [
+							{ id: 'tpl_1', name: 'Lease' },
+							{ id: 'tpl_2', name: null },
+						],
+						next_cursor: 'tpl_2',
+					},
+				},
+			],
 		});
 		const result = await methods.listSearch.searchTemplates.call(context, 'lease', 'tpl_0');
 		assert.equal(http.requests[0].url, 'https://api.docspring.com/api/v2/templates');

@@ -1,0 +1,9 @@
+# Betterleaks' default rules, plus the fixture values the tests use on purpose.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The PDF password the submission tests pass through (test/node.test.js)"
+targetRules = ["generic-password"]
+regexTarget = "match"
+regexes = ['''password: 'hunter2'''']

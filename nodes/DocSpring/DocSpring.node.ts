@@ -27,11 +27,11 @@ import {
 	docSpringApiRequest,
 	docSpringApiRequestAllItems,
 	encodeId,
-	errorText,
 	folderPath,
 	schemaToResourceMapperFields,
 	signerFieldNames,
 } from './GenericFunctions';
+import { errorText } from './errors';
 import { OPERATIONS } from './operations';
 
 const RESOURCES = [
@@ -76,7 +76,11 @@ async function templateSchema(context: ILoadOptionsFunctions): Promise<IDataObje
 }
 
 async function folderOptions(context: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-	const folders = await docSpringApiRequestAllItems.call(context, { method: 'GET', path: '/folders' }, PICKER_MAX_ITEMS);
+	const folders = await docSpringApiRequestAllItems.call(
+		context,
+		{ method: 'GET', path: '/folders' },
+		PICKER_MAX_ITEMS,
+	);
 	return folders
 		.map((folder) => ({ name: folderPath(folder), value: folder.id as string }))
 		.sort((a, b) => a.name.localeCompare(b.name));
@@ -203,10 +207,9 @@ export class DocSpring implements INodeType {
 					);
 				}
 				const responseData = await run.call(this, i);
-				const executionData = this.helpers.constructExecutionMetaData(
-					this.helpers.returnJsonArray(responseData),
-					{ itemData: { item: i } },
-				);
+				const executionData = this.helpers.constructExecutionMetaData(this.helpers.returnJsonArray(responseData), {
+					itemData: { item: i },
+				});
 				returnData.push(...executionData);
 			} catch (error) {
 				if (this.continueOnFail()) {

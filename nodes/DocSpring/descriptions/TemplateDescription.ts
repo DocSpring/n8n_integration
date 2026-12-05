@@ -134,7 +134,7 @@ export const templateFields: INodeProperties[] = [
 		type: 'boolean',
 		default: false,
 		description:
-			"Whether to set up the PDF's fields as the \"Automatically detect fields\" upload option does: import or detect them, name them with AI, and set up conditional logic",
+			'Whether to set up the PDF\'s fields as the "Automatically detect fields" upload option does: import or detect them, name them with AI, and set up conditional logic',
 		displayOptions: { show: createPdf },
 	},
 	{

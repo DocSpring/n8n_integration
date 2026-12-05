@@ -145,14 +145,15 @@ To call an API v2 endpoint this node doesn't have, use n8n's **HTTP Request** no
    credential. n8n adds the token and a User-Agent to the request.
 2. Set the **URL** to the endpoint on your region's host, such as `https://api.docspring.com/api/v2/custom_files`:
 
-   | Region | Host |
-   | --- | --- |
-   | United States | `https://api.docspring.com` |
-   | Europe | `https://api-eu.docspring.com` |
-   | Self-hosted | your DocSpring URL |
+   | Region        | Host                           |
+   | ------------- | ------------------------------ |
+   | United States | `https://api.docspring.com`    |
+   | Europe        | `https://api-eu.docspring.com` |
+   | Self-hosted   | your DocSpring URL             |
 
    Requests that should wait for a PDF go to `https://sync.api.docspring.com` (`https://sync.api-eu.docspring.com`
    in Europe).
+
 3. Send JSON bodies (**Body Content Type: JSON**).
 
 The [API v2 reference](https://docspring.com/docs/api/) lists every endpoint.

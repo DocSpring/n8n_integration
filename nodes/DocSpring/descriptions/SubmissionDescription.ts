@@ -35,7 +35,8 @@ export const submissionOperations: INodeProperties[] = [
 				name: 'Create',
 				value: 'generatePdf',
 				action: 'Create a submission',
-				description: "Fill in a template with data and make a PDF, or a Word template's Word document or OpenDocument file",
+				description:
+					"Fill in a template with data and make a PDF, or a Word template's Word document or OpenDocument file",
 			},
 			{
 				name: 'Expire',
@@ -92,8 +93,7 @@ export const submissionFields: INodeProperties[] = [
 				name: 'editable',
 				type: 'boolean',
 				default: false,
-				description:
-					"Whether the PDF's text and check fields stay fillable. Left out, the template's setting decides.",
+				description: "Whether the PDF's text and check fields stay fillable. Left out, the template's setting decides.",
 			},
 			{
 				...passwordOption,
