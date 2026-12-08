@@ -52,7 +52,7 @@
     "n8n-workflow": "*"
   },
   "devDependencies": {
-    "@types/node": "20.19.43",
+    "@types/node": "26.6.11",
     "@typescript-eslint/parser": "8.74.0",
     "eslint": "10.16.0",
     "eslint-plugin-n8n-nodes-base": "2.0.0",
@@ -60,8 +60,8 @@
     "jscpd": "5.4.3",
     "knip": "6.49.0",
     "n8n-workflow": "3.4.1",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
-    "typescript": "^5.6.2"
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "^7.0.2"
   }
 }
