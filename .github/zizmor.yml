@@ -1,0 +1,4 @@
+rules:
+  # It asks for the `$/` form of a local reusable workflow, which actionlint 1.7.12 rejects. `./` is the same file.
+  self-repository:
+    disable: true

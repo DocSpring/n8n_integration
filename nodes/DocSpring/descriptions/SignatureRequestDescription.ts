@@ -103,7 +103,8 @@ export const signatureRequestFields: INodeProperties[] = [
 			{ name: 'Email Link (Expires in 7 Days)', value: 'email', description: 'For a link you send by email' },
 		],
 		default: 'email',
-		description: 'The link is the token\'s signature_request_url. A form that opened in time keeps working for 7 more days.',
+		description:
+			"The link is the token's signature_request_url. A form that opened in time keeps working for 7 more days.",
 		displayOptions: { show: { resource: ['signatureRequest'], operation: ['createSigningLink'] } },
 	},
 ];

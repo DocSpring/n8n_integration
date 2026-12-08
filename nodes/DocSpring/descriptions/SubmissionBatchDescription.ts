@@ -68,7 +68,7 @@ export const submissionBatchFields: INodeProperties[] = [
 				options: outputFormatOptions,
 				default: ['pdf'],
 				description:
-					"What each submission makes, unless it sets its own output_formats. Leave this option out for what each template makes: the PDF, or what a Word template is set to make.",
+					'What each submission makes, unless it sets its own output_formats. Leave this option out for what each template makes: the PDF, or what a Word template is set to make.',
 			},
 			{
 				...submissionTemplateVersionOption,

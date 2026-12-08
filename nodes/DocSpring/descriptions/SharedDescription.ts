@@ -3,7 +3,10 @@ import type { IDisplayOptions, INodeProperties } from 'n8n-workflow';
 type Show = NonNullable<IDisplayOptions['show']>;
 
 // The template picker: search the account's templates (paged by cursor), or enter an ID.
-export function templateLocator(show: Show, options: { required?: boolean; description?: string } = {}): INodeProperties {
+export function templateLocator(
+	show: Show,
+	options: { required?: boolean; description?: string } = {},
+): INodeProperties {
 	const property: INodeProperties = {
 		displayName: 'Template',
 		name: 'templateId',

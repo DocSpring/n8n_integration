@@ -1,12 +1,10 @@
-# Publishes @docspring/n8n-nodes-docspring to npm on every v*.*.* tag push,
-# WITH an npm provenance attestation — required by n8n for verified community
-# nodes (from 2026-05-01, nodes must be published via GitHub Actions with
-# provenance, not from a local machine).
+# Publishes @docspring/n8n-nodes-docspring to npm on every v*.*.* tag push, with an npm provenance attestation: n8n
+# requires one for verified community nodes (from 2026-05-01, nodes must be published from GitHub Actions with
+# provenance, not from a local machine). It publishes only after CI passes on the tag, and only when the tag matches
+# package.json's version.
 #
-# Auth: OIDC "Trusted Publishing" (recommended, no stored secret) — configure
-# the trusted publisher once on npmjs.com (package → Settings → Publishing
-# access → Trusted Publishers → GitHub Actions, workflow "publish.yml").
-# Fallback: set an NPM_TOKEN repo secret and it will be used instead.
+# Auth: npm Trusted Publishing (OIDC, no stored secret), set up on npmjs.com for this workflow. Fallback: an NPM_TOKEN
+# repository secret.
 name: Publish
 
 on:
@@ -14,28 +12,40 @@ on:
     tags:
       - 'v*.*.*'
 
+permissions:
+  contents: read
+
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   publish:
     name: Publish to npm (with provenance)
+    needs: ci
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # mint the OIDC token for the provenance attestation
+      id-token: write # the OIDC token for trusted publishing and the provenance attestation
       contents: read
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Not lts/*: Node 26 became LTS in October 2026, and n8n-workflow's isolated-vm doesn't build on it
-          # (the v1.1.1 publish failed in npm ci).
-          node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
-          cache: 'npm'
+          persist-credentials: false
 
-      # Trusted publishing needs npm 11.5.1 or later. Pinned: a version at least 7 days old, never "latest".
-      - name: Install npm 11.21.1
-        run: npm install -g npm@11.21.1
+      - name: The tag matches package.json's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "The tag $TAG doesn't match package.json's version $version"
+            exit 1
+          fi
+
+      # Node and npm from mise.toml, as CI. No cache: a release must not restore anything a branch could have saved.
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          cache: false
+          install_args: node
 
       - name: Install dependencies
         run: npm ci
